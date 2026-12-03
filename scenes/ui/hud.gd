@@ -76,6 +76,7 @@ func setup_palette(allowed_commands: Array) -> void:
 		CommandTypes.COLLECT,
 		CommandTypes.LOOP,
 		CommandTypes.IF_COND,
+		CommandTypes.ELSE,
 		CommandTypes.FEED
 	]
 	
@@ -124,7 +125,7 @@ func update_program_display(commands: Array) -> void:
 			after_if = false
 			in_loop = false
 			item.setup(i, cmd_str, 0, false, false)
-		elif CommandTypes.is_if_cmd(cmd_str):
+		elif CommandTypes.is_if_cmd(cmd_str) or cmd_str == CommandTypes.ELSE:
 			var ind = 1 if in_loop else 0
 			item.setup(i, cmd_str, ind, false, false)
 			after_if = true
