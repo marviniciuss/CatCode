@@ -7,6 +7,7 @@ extends Node2D
 
 var is_fed: bool = false
 var animal_name: String = "Mia"
+var _idle_tween: Tween = null
 
 const TEXTURE_MIA = preload("res://assets/sprites/cutouts/cat_mia.png")
 const TEXTURE_BENTO = preload("res://assets/sprites/cutouts/cat_orange.png")
@@ -31,9 +32,20 @@ func setup(name_id: String) -> void:
 	_start_idle_breathing()
 
 func _start_idle_breathing() -> void:
-	var tween = create_tween().set_loops()
-	tween.tween_property(sprite, "scale", Vector2(1.0, 0.94), 1.2).set_trans(Tween.TRANS_SINE)
-	tween.tween_property(sprite, "scale", Vector2(1.0, 1.0), 1.2).set_trans(Tween.TRANS_SINE)
+	if _idle_tween and _idle_tween.is_valid():
+		_idle_tween.kill()
+	_idle_tween = null
+	if not is_instance_valid(sprite):
+		return
+	sprite.scale = Vector2.ONE
+	_idle_tween = create_tween().set_loops()
+	_idle_tween.tween_property(sprite, "scale", Vector2(1.0, 0.94), 1.2).set_trans(Tween.TRANS_SINE)
+	_idle_tween.tween_property(sprite, "scale", Vector2(1.0, 1.0), 1.2).set_trans(Tween.TRANS_SINE)
+
+func _exit_tree() -> void:
+	if _idle_tween and _idle_tween.is_valid():
+		_idle_tween.kill()
+	_idle_tween = null
 
 func on_fed() -> void:
 	is_fed = true

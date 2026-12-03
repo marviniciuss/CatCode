@@ -41,6 +41,7 @@ var is_animal_fed: bool = false
 
 var food_sprite: Sprite2D = null
 var animal_entity: CatTarget = null
+var _food_pulse_tween: Tween = null
 
 const TEXTURE_BOWL = preload("res://assets/sprites/cutouts/bowl_food.png")
 const TEXTURE_BUSH_WHITE = preload("res://assets/sprites/cutouts/bush_white.png")
@@ -68,26 +69,35 @@ func reset_board_state() -> void:
 	has_food = true
 	is_animal_fed = false
 	
-	if food_sprite:
+	if is_instance_valid(food_sprite):
 		food_sprite.visible = true
 		food_sprite.scale = Vector2(0.42, 0.42)
+		if not Engine.is_editor_hint():
+			_animate_food_pulse()
 	
-	if animal_entity:
+	if is_instance_valid(animal_entity):
 		animal_entity.setup(animal_entity.animal_name)
+
+func _clear_container(container: Node) -> void:
+	for child in container.get_children():
+		container.remove_child(child)
+		child.queue_free()
 
 func build_grid() -> void:
 	if not tiles_container or not obstacles_container or not items_container or not entities_container:
 		return
+	
+	if _food_pulse_tween and _food_pulse_tween.is_valid():
+		_food_pulse_tween.kill()
+	_food_pulse_tween = null
+	food_sprite = null
+	animal_entity = null
 		
-	# Limpar elementos anteriores
-	for child in tiles_container.get_children():
-		child.queue_free()
-	for child in obstacles_container.get_children():
-		child.queue_free()
-	for child in items_container.get_children():
-		child.queue_free()
-	for child in entities_container.get_children():
-		child.queue_free()
+	# Limpar elementos anteriores imediatamente da árvore
+	_clear_container(tiles_container)
+	_clear_container(obstacles_container)
+	_clear_container(items_container)
+	_clear_container(entities_container)
 	
 	# Dimensionar fundo verde
 	var total_w = grid_width * tile_size
@@ -137,11 +147,14 @@ func build_grid() -> void:
 		animal_entity.setup(target_animal_name)
 
 func _animate_food_pulse() -> void:
-	if not food_sprite:
+	if _food_pulse_tween and _food_pulse_tween.is_valid():
+		_food_pulse_tween.kill()
+	_food_pulse_tween = null
+	if not is_instance_valid(food_sprite):
 		return
-	var tween = create_tween().set_loops()
-	tween.tween_property(food_sprite, "scale", Vector2(0.46, 0.46), 0.75).set_trans(Tween.TRANS_SINE)
-	tween.tween_property(food_sprite, "scale", Vector2(0.40, 0.40), 0.75).set_trans(Tween.TRANS_SINE)
+	_food_pulse_tween = food_sprite.create_tween().set_loops()
+	_food_pulse_tween.tween_property(food_sprite, "scale", Vector2(0.46, 0.46), 0.75).set_trans(Tween.TRANS_SINE)
+	_food_pulse_tween.tween_property(food_sprite, "scale", Vector2(0.40, 0.40), 0.75).set_trans(Tween.TRANS_SINE)
 
 func grid_to_world(grid: Vector2i) -> Vector2:
 	var total_w = grid_width * tile_size
@@ -157,11 +170,16 @@ func is_obstacle(pos: Vector2i) -> bool:
 
 func remove_food() -> void:
 	has_food = false
-	if food_sprite:
-		var tween = create_tween()
-		tween.tween_property(food_sprite, "scale", Vector2.ZERO, 0.18).set_trans(Tween.TRANS_BACK).set_ease(Tween.EASE_IN)
+	if _food_pulse_tween and _food_pulse_tween.is_valid():
+		_food_pulse_tween.kill()
+	_food_pulse_tween = null
+	if is_instance_valid(food_sprite):
+		var target_sprite = food_sprite
+		var tween = target_sprite.create_tween()
+		tween.tween_property(target_sprite, "scale", Vector2.ZERO, 0.18).set_trans(Tween.TRANS_BACK).set_ease(Tween.EASE_IN)
 		await tween.finished
-		food_sprite.visible = false
+		if is_instance_valid(target_sprite):
+			target_sprite.visible = false
 	food_collected.emit()
 
 func feed_animal() -> void:

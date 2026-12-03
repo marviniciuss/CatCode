@@ -65,6 +65,7 @@ func setup_palette(allowed_commands: Array) -> void:
 	_allowed_commands = allowed_commands.duplicate()
 	_loop_palette_btn = null
 	for child in palette_grid.get_children():
+		palette_grid.remove_child(child)
 		child.queue_free()
 		
 	# Botões padrão na ordem da cena_principal.png
@@ -96,6 +97,7 @@ func setup_palette(allowed_commands: Array) -> void:
 func update_program_display(commands: Array) -> void:
 	_command_items.clear()
 	for child in program_list.get_children():
+		program_list.remove_child(child)
 		child.queue_free()
 	
 	var open_loop_index: int = -1
