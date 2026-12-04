@@ -166,87 +166,100 @@ text = "O gatinho está com fome! Ajude o robô a pegar a comida e levá-la até
 horizontal_alignment = 1
 autowrap_mode = 2
 
-[node name="YellowCard" type="PanelContainer" parent="." unique_id=387481010]
+[node name="RightSide" type="VBoxContainer" parent="." unique_id=1999111222]
 layout_mode = 0
 offset_left = 800.0
 offset_top = 35.0
 offset_right = 1240.0
-offset_bottom = 645.0
+offset_bottom = 708.0
+theme_override_constants/separation = 10
+
+[node name="YellowCard" type="PanelContainer" parent="RightSide" unique_id=387481010]
+layout_mode = 2
+size_flags_vertical = 3
 theme_override_styles/panel = SubResource("StyleBoxFlat_yellow_card")
 
-[node name="Margin" type="MarginContainer" parent="YellowCard" unique_id=263958496]
+[node name="Margin" type="MarginContainer" parent="RightSide/YellowCard" unique_id=263958496]
 layout_mode = 2
 theme_override_constants/margin_left = 20
 theme_override_constants/margin_top = 18
 theme_override_constants/margin_right = 20
 theme_override_constants/margin_bottom = 18
 
-[node name="VBox" type="VBoxContainer" parent="YellowCard/Margin" unique_id=1608949382]
+[node name="VBox" type="VBoxContainer" parent="RightSide/YellowCard/Margin" unique_id=1608949382]
 layout_mode = 2
 theme_override_constants/separation = 12
 
-[node name="InstrucoesLabel" type="Label" parent="YellowCard/Margin/VBox" unique_id=1791877398]
+[node name="InstrucoesLabel" type="Label" parent="RightSide/YellowCard/Margin/VBox" unique_id=1791877398]
 layout_mode = 2
 theme_override_colors/font_color = Color(0.23, 0.03, 0.39, 1)
 theme_override_font_sizes/font_size = 18
 text = "Instruções"
 
-[node name="PaletteGrid" type="GridContainer" parent="YellowCard/Margin/VBox" unique_id=180676734]
+[node name="PaletteGrid" type="GridContainer" parent="RightSide/YellowCard/Margin/VBox" unique_id=180676734]
 unique_name_in_owner = true
 layout_mode = 2
 theme_override_constants/h_separation = 10
 theme_override_constants/v_separation = 8
 columns = 2
 
-[node name="ProgramaLabel" type="Label" parent="YellowCard/Margin/VBox" unique_id=1318337531]
+[node name="ProgramaLabel" type="Label" parent="RightSide/YellowCard/Margin/VBox" unique_id=1318337531]
 layout_mode = 2
 theme_override_colors/font_color = Color(0.23, 0.03, 0.39, 1)
 theme_override_font_sizes/font_size = 18
 text = "Programa"
 
-[node name="WhiteCard" type="PanelContainer" parent="YellowCard/Margin/VBox" unique_id=2100358822]
-custom_minimum_size = Vector2(0, 260)
+[node name="WhiteCard" type="PanelContainer" parent="RightSide/YellowCard/Margin/VBox" unique_id=2100358822]
+custom_minimum_size = Vector2(0, 180)
 layout_mode = 2
 size_flags_vertical = 3
 theme_override_styles/panel = SubResource("StyleBoxFlat_white_card")
 
-[node name="Margin" type="MarginContainer" parent="YellowCard/Margin/VBox/WhiteCard" unique_id=916961878]
+[node name="Margin" type="MarginContainer" parent="RightSide/YellowCard/Margin/VBox/WhiteCard" unique_id=916961878]
 layout_mode = 2
 theme_override_constants/margin_left = 10
 theme_override_constants/margin_top = 10
 theme_override_constants/margin_right = 10
 theme_override_constants/margin_bottom = 10
 
-[node name="ProgramScroll" type="ScrollContainer" parent="YellowCard/Margin/VBox/WhiteCard/Margin" unique_id=62377096]
+[node name="ProgramScroll" type="ScrollContainer" parent="RightSide/YellowCard/Margin/VBox/WhiteCard/Margin" unique_id=62377096]
 unique_name_in_owner = true
 layout_mode = 2
 horizontal_scroll_mode = 0
 
-[node name="ProgramList" type="VBoxContainer" parent="YellowCard/Margin/VBox/WhiteCard/Margin/ProgramScroll" unique_id=1770415848]
+[node name="ProgramList" type="VBoxContainer" parent="RightSide/YellowCard/Margin/VBox/WhiteCard/Margin/ProgramScroll" unique_id=1770415848]
 unique_name_in_owner = true
 layout_mode = 2
 size_flags_horizontal = 3
 theme_override_constants/separation = 6
 
-[node name="BottomControls" type="HBoxContainer" parent="." unique_id=462246718]
-layout_mode = 0
-offset_left = 800.0
-offset_top = 652.0
-offset_right = 1240.0
-offset_bottom = 708.0
+[node name="BottomControls" type="HBoxContainer" parent="RightSide" unique_id=462246718]
+custom_minimum_size = Vector2(0, 52)
+layout_mode = 2
 theme_override_constants/separation = 12
 alignment = 2
 
-[node name="ClearButton" type="Button" parent="BottomControls" unique_id=1267809349]
+[node name="ClearButton" type="Button" parent="RightSide/BottomControls" unique_id=1267809349]
 unique_name_in_owner = true
+custom_minimum_size = Vector2(110, 38)
 layout_mode = 2
 size_flags_vertical = 4
 theme_override_colors/font_color = Color(0.3, 0.1, 0.4, 1)
-theme_override_font_sizes/font_size = 13
+theme_override_font_sizes/font_size = 14
 theme_override_styles/normal = SubResource("StyleBoxFlat_ctrl_btn")
 text = "🗑 Limpar"
 
-[node name="SpeedButton" type="Button" parent="BottomControls" unique_id=1129269745]
+[node name="ResetButton" type="Button" parent="RightSide/BottomControls" unique_id=1334795521]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(110, 38)
+layout_mode = 2
+size_flags_vertical = 4
+theme_override_colors/font_color = Color(0.3, 0.1, 0.4, 1)
+theme_override_font_sizes/font_size = 14
+theme_override_styles/normal = SubResource("StyleBoxFlat_ctrl_btn")
+text = "↺ Reiniciar"
+
+[node name="SpeedButton" type="Button" parent="RightSide/BottomControls" unique_id=1129269745]
 unique_name_in_owner = true
 custom_minimum_size = Vector2(56, 38)
 layout_mode = 2
@@ -256,7 +269,7 @@ theme_override_font_sizes/font_size = 16
 theme_override_styles/normal = SubResource("StyleBoxFlat_ctrl_btn")
 text = "1X"
 
-[node name="RunButton" type="Button" parent="BottomControls" unique_id=4141379]
+[node name="RunButton" type="Button" parent="RightSide/BottomControls" unique_id=4141379]
 unique_name_in_owner = true
 custom_minimum_size = Vector2(64, 48)
 layout_mode = 2
@@ -408,10 +421,10 @@ theme_override_styles/normal = SubResource("StyleBoxFlat_action_btn")
 text = "Ajustar Código"
 
 [connection signal="pressed" from="BackButton" to="." method="_on_back_pressed"]
-[connection signal="pressed" from="BottomControls/ClearButton" to="." method="_on_clear_pressed"]
-[connection signal="pressed" from="BottomControls/ResetButton" to="." method="_on_reset_pressed"]
-[connection signal="pressed" from="BottomControls/SpeedButton" to="." method="_on_speed_pressed"]
-[connection signal="pressed" from="BottomControls/RunButton" to="." method="_on_run_pressed"]
+[connection signal="pressed" from="RightSide/BottomControls/ClearButton" to="." method="_on_clear_pressed"]
+[connection signal="pressed" from="RightSide/BottomControls/ResetButton" to="." method="_on_reset_pressed"]
+[connection signal="pressed" from="RightSide/BottomControls/SpeedButton" to="." method="_on_speed_pressed"]
+[connection signal="pressed" from="RightSide/BottomControls/RunButton" to="." method="_on_run_pressed"]
 [connection signal="pressed" from="VictoryModal/Card/Margin/VBox/HBox/RetryBtn" to="." method="_on_retry_pressed"]
 [connection signal="pressed" from="VictoryModal/Card/Margin/VBox/HBox/NextLevelButton" to="." method="_on_next_level_pressed"]
 [connection signal="pressed" from="FailureModal/Card/Margin/VBox/HBox/RetryBtn" to="." method="_on_retry_pressed"]

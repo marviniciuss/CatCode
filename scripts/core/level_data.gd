@@ -349,7 +349,7 @@ static func get_default_levels() -> Array[LevelData]:
 	l9.target_animal_name = "Bento"
 	l9.difficulty = "Difícil"
 	l9.title = "Fase 9: O Caminho do Bento"
-	l9.mission_text = "O caminho tem curvas, e o robô precisa reagir ao que encontra! Use ESCOLHA com vários CASOS: coletar a ração, virar quando houver obstáculo e andar nos outros casos. Atenção: a ordem dos casos importa!"
+	l9.mission_text = "O caminho tem curvas, e o robô precisa reagir ao que encontra! Use ESCOLHA com vários CASOS: coletar a ração, virar quando houver obstáculo e andar nos outros casos. Atenção: a ordem dos casos importa! Você tem até 10 blocos."
 	l9.grid_width = 6
 	l9.grid_height = 6
 	var path9 = [

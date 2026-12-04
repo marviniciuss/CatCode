@@ -5,6 +5,7 @@ signal delete_requested(index: int)
 signal loop_count_changed(index: int, new_count: int)
 signal if_condition_toggled(index: int, next_cond: String)
 signal close_loop_requested()
+signal reorder_requested(from_index: int, to_index: int)
 
 const MIN_LOOP_COUNT := 2
 const MAX_LOOP_COUNT := 9
@@ -31,6 +32,8 @@ var _is_highlighted: bool = false
 var _controls_box: HBoxContainer = null
 var _count_btn: Button = null
 var _close_loop_btn: Button = null
+var _controls_disabled: bool = false
+var _drop_indicator: int = 0 # 0 = nenhum, -1 = acima, 1 = abaixo
 
 func _is_block_start(cmd: String) -> bool:
 	return CommandTypes.is_loop_start(cmd) or CommandTypes.is_until_start(cmd) or cmd == CommandTypes.FUNC_DEF
@@ -75,6 +78,8 @@ func setup(index: int, cmd: String, indent_level: int = 0, is_open_loop: bool = 
 		_build_close_only_controls(is_open_loop, "Fechar bloco DEFINIR")
 	elif CommandTypes.is_if_cmd(cmd):
 		_build_condition_controls(CommandTypes.get_if_condition(cmd), false, "")
+	elif CommandTypes.is_case_cmd(cmd):
+		_build_case_controls(CommandTypes.get_case_value(cmd))
 	
 	_card_style = StyleBoxFlat.new()
 	var base_color = CommandTypes.get_color(cmd)
@@ -101,6 +106,7 @@ func setup(index: int, cmd: String, indent_level: int = 0, is_open_loop: bool = 
 	if highlight_border:
 		highlight_border.visible = false
 	
+	mouse_default_cursor_shape = Control.CURSOR_ARROW if _controls_disabled else Control.CURSOR_DRAG
 	set_highlight(false)
 	queue_redraw()
 
@@ -135,6 +141,10 @@ func _draw() -> void:
 			hl_style.corner_radius_bottom_left = 12
 			hl_style.corner_radius_bottom_right = 12
 			draw_style_box(hl_style, card_rect)
+	
+	if _drop_indicator != 0:
+		var line_y := 1.5 if _drop_indicator == -1 else size.y - 1.5
+		draw_line(Vector2(_left_offset, line_y), Vector2(size.x, line_y), Color(0.23, 0.03, 0.39, 0.95), 3.0)
 
 func _next_condition(current: String) -> String:
 	var i = CONDITION_CYCLE.find(current)
@@ -157,6 +167,26 @@ func _build_condition_controls(current_cond: String, show_close: bool, close_too
 	
 	if show_close:
 		_add_close_button(close_tooltip)
+	
+	hbox.add_child(_controls_box)
+	hbox.move_child(_controls_box, delete_btn.get_index())
+
+# Botão de seleção de caso (usado pelo CASO)
+func _build_case_controls(current_case: String) -> void:
+	if not hbox:
+		return
+	
+	_controls_box = HBoxContainer.new()
+	_controls_box.add_theme_constant_override("separation", 4)
+	
+	var case_btn = _create_mini_button(CommandTypes.get_case_label(current_case), Vector2(96, 22), Color(0, 0, 0, 0.25))
+	case_btn.tooltip_text = "Clique para alternar entre 'Ração', 'Animal', 'Obstáculo' e 'Outro caso'"
+	case_btn.pressed.connect(func():
+		var idx := CommandTypes.CASE_CYCLE.find(current_case)
+		var next_case: String = CommandTypes.CASE_CYCLE[(idx + 1) % CommandTypes.CASE_CYCLE.size()]
+		if_condition_toggled.emit(item_index, next_case)
+	)
+	_controls_box.add_child(case_btn)
 	
 	hbox.add_child(_controls_box)
 	hbox.move_child(_controls_box, delete_btn.get_index())
@@ -253,12 +283,69 @@ func set_loop_progress(current_iter: int, total_iters: int) -> void:
 			title_label.text = "┌ REPETIR"
 
 func set_controls_disabled(disabled: bool) -> void:
+	_controls_disabled = disabled
+	mouse_default_cursor_shape = Control.CURSOR_ARROW if disabled else Control.CURSOR_DRAG
 	if delete_btn:
 		delete_btn.disabled = disabled
 	if _controls_box:
 		for child in _controls_box.get_children():
 			if child is Button:
 				child.disabled = disabled
+
+func _notification(what: int) -> void:
+	if what == NOTIFICATION_DRAG_END or what == NOTIFICATION_MOUSE_EXIT:
+		if _drop_indicator != 0:
+			_drop_indicator = 0
+			queue_redraw()
+
+func _get_drag_data(_at_position: Vector2) -> Variant:
+	if _controls_disabled:
+		return null
+	
+	var preview := PanelContainer.new()
+	if _card_style:
+		var st := _card_style.duplicate() as StyleBoxFlat
+		st.bg_color.a = 0.85
+		st.content_margin_left = 10.0
+		st.content_margin_right = 10.0
+		st.content_margin_top = 4.0
+		st.content_margin_bottom = 4.0
+		preview.add_theme_stylebox_override("panel", st)
+	preview.custom_minimum_size = Vector2(maxf(140.0, size.x - _left_offset), size.y)
+	
+	var lbl := Label.new()
+	lbl.text = "%d. %s" % [item_index + 1, CommandTypes.get_title(command_type)]
+	lbl.add_theme_color_override("font_color", Color.WHITE)
+	lbl.add_theme_font_size_override("font_size", 13)
+	preview.add_child(lbl)
+	
+	set_drag_preview(preview)
+	return {"type": "command_item", "from_index": item_index}
+
+func _can_drop_data(at_position: Vector2, data: Variant) -> bool:
+	if _controls_disabled:
+		return false
+	if typeof(data) != TYPE_DICTIONARY or data.get("type", "") != "command_item":
+		return false
+	
+	var next_indicator := -1 if at_position.y < size.y * 0.5 else 1
+	if _drop_indicator != next_indicator:
+		_drop_indicator = next_indicator
+		queue_redraw()
+	return true
+
+func _drop_data(at_position: Vector2, data: Variant) -> void:
+	_drop_indicator = 0
+	queue_redraw()
+	if _controls_disabled:
+		return
+	if typeof(data) != TYPE_DICTIONARY or data.get("type", "") != "command_item":
+		return
+	
+	var from_index: int = data.get("from_index", -1)
+	var insert_after: bool = at_position.y >= size.y * 0.5
+	var to_index: int = item_index + (1 if insert_after else 0)
+	reorder_requested.emit(from_index, to_index)
 
 func set_highlight(active: bool) -> void:
 	_is_highlighted = active

@@ -31,6 +31,7 @@ func _ready() -> void:
 func _connect_hud_signals() -> void:
 	hud.command_added.connect(_on_command_added)
 	hud.command_removed.connect(_on_command_removed)
+	hud.command_reordered.connect(_on_command_reordered)
 	hud.loop_count_changed.connect(_on_loop_count_changed)
 	hud.if_condition_toggled.connect(_on_if_condition_toggled)
 	hud.program_cleared.connect(_on_program_cleared)
@@ -164,6 +165,18 @@ func _on_command_removed(index: int) -> void:
 	program_commands.remove_at(index)
 	hud.update_program_display(program_commands)
 
+func _on_command_reordered(from_index: int, to_index: int) -> void:
+	if from_index < 0 or from_index >= program_commands.size():
+		return
+	var clamped_to := clampi(to_index, 0, program_commands.size())
+	if clamped_to == from_index or clamped_to == from_index + 1:
+		return
+	var cmd := program_commands[from_index]
+	program_commands.remove_at(from_index)
+	var target := clamped_to - 1 if from_index < clamped_to else clamped_to
+	program_commands.insert(target, cmd)
+	hud.update_program_display(program_commands, false)
+
 func _on_program_cleared() -> void:
 	program_commands.clear()
 	hud.update_program_display(program_commands)
@@ -259,6 +272,20 @@ func _parse_block(start: int, out: Array) -> int:
 					node["else"] = {"type": "cmd", "idx": i, "cmd": program_commands[i]}
 					i += 1
 			out.append(node)
+		elif c == CommandTypes.SWITCH:
+			var cases: Array = []
+			var sw_idx = i
+			i += 1
+			while i < n and CommandTypes.is_case_cmd(program_commands[i]):
+				var case_val = CommandTypes.get_case_value(program_commands[i])
+				var case_idx = i
+				i += 1
+				var action_node: Dictionary = {}
+				if i < n and _is_simple(program_commands[i]):
+					action_node = {"type": "cmd", "idx": i, "cmd": program_commands[i]}
+					i += 1
+				cases.append({"idx": case_idx, "value": case_val, "action": action_node})
+			out.append({"type": "switch", "idx": sw_idx, "cases": cases})
 		elif c == CommandTypes.ELSE:
 			i += 1
 		elif c == CommandTypes.FUNC_CALL:
@@ -316,6 +343,26 @@ func _run_node(node: Dictionary, ctx: Dictionary) -> void:
 			var branch: Dictionary = node["then"] if _check_condition(node["cond"]) else node["else"]
 			if not branch.is_empty():
 				await _run_node(branch, ctx)
+
+		"switch":
+			_highlight(node["idx"], ctx)
+			await get_tree().create_timer(0.15).timeout
+			for case_item in node["cases"]:
+				var matched := false
+				match case_item["value"]:
+					CommandTypes.CASE_FOOD:
+						matched = _check_condition(CommandTypes.COND_ON_FOOD)
+					CommandTypes.CASE_ANIMAL:
+						matched = _check_condition(CommandTypes.COND_ON_ANIMAL)
+					CommandTypes.CASE_BLOCKED:
+						matched = _check_condition(CommandTypes.COND_OBSTACLE_AHEAD)
+					CommandTypes.CASE_OTHER:
+						matched = true
+				if matched:
+					_highlight(case_item["idx"], ctx)
+					if not case_item["action"].is_empty():
+						await _run_node(case_item["action"], ctx)
+					break
 
 		"loop":
 			if node["body"].is_empty():
