@@ -1,0 +1,46 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<testsuites id="2026-12-03" name="report_1" tests="4" failures="3" skipped="0" flaky="0" time="0.000">
+	<testsuite id="0" name="test_items" package="test" timestamp="2026-12-04T02:38:10" hostname="localhost" tests="4" failures="3" errors="0" skipped="0" flaky="0" time="0.624">
+		<testcase name="test_cannot_collect_from_wrong_position" classname="test_items" time="0.081">
+			<failure message="FAILED: res://test/test_items.gd:59" type="FAILURE">
+<![CDATA[
+Expecting:
+ 'nothing_to_collect'
+ but was
+ 'nothing_to_collect'
+	at 'test_cannot_collect_from_wrong_position' in res://test/test_items.gd:59
+	at 'collect' in res://scenes/robot/robot.gd:171
+	at '_play_shake_animation' in res://scenes/robot/robot.gd:222
+]]>
+			</failure>
+		</testcase>
+		<testcase name="test_cannot_feed_from_wrong_position" classname="test_items" time="0.162">
+			<failure message="FAILED: res://test/test_items.gd:70" type="FAILURE">
+<![CDATA[
+Expecting:
+ 'not_at_animal'
+ but was
+ 'not_at_animal'
+	at 'test_cannot_feed_from_wrong_position' in res://test/test_items.gd:70
+	at 'feed' in res://scenes/robot/robot.gd:206
+	at '_play_shake_animation' in res://scenes/robot/robot.gd:222
+]]>
+			</failure>
+		</testcase>
+		<testcase name="test_cannot_feed_without_item" classname="test_items" time="0.183">
+			<failure message="FAILED: res://test/test_items.gd:81" type="FAILURE">
+<![CDATA[
+Expecting:
+ 'no_food_in_hands'
+ but was
+ 'no_food_in_hands'
+	at 'test_cannot_feed_without_item' in res://test/test_items.gd:81
+	at 'feed' in res://scenes/robot/robot.gd:201
+	at '_play_shake_animation' in res://scenes/robot/robot.gd:222
+]]>
+			</failure>
+		</testcase>
+		<testcase name="test_cannot_collect_when_already_carrying_item" classname="test_items" time="0.186">
+		</testcase>
+	</testsuite>
+</testsuites>
